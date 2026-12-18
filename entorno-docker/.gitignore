@@ -8,9 +8,10 @@ postgres/data/*
 
 # Proyecto Node.js de la práctica/proyecto en curso: cada estudiante coloca
 # aquí el suyo; no vive en el repositorio del curso.
-node/proyecto/*
-!node/proyecto/.gitkeep
-!node/proyecto/README.md
+#node/proyecto/*
+#!node/proyecto/.gitkeep
+#!node/proyecto/README.md
+node/proyecto/node_modules/
 
 # Variables de entorno locales (si el estudiante personalizó credenciales/puertos).
 .env

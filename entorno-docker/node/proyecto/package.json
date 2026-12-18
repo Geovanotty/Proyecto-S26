@@ -1,0 +1,24 @@
+{
+  "name": "api-biblioteca",
+  "version": "1.0.0",
+  "description": "API REST de ejemplo del curso (S26): biblioteca sobre el esquema segura de S24",
+  "type": "module",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon --legacy-watch --watch src src/app.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@scalar/express-api-reference": "0.9.20",
+    "bcryptjs": "3.0.2",
+    "express": "5.1.0",
+    "pg": "8.16.3",
+    "swagger-jsdoc": "6.2.8"
+  },
+  "devDependencies": {
+    "nodemon": "3.1.11"
+  }
+}

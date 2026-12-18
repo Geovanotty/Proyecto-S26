@@ -1,0 +1,123 @@
+# Colección de pruebas de la API de ejemplo (S26)
+#
+# Formato .http: se abre en VS Code con la extensión "REST Client" (o en
+# JetBrains, que lo trae incluido) y aparece "Send Request" encima de cada
+# petición. Correr primero los cuatro logins: las demás usan sus tokens.
+#
+# Antes de empezar, base recién cargada:
+#   S24-biblioteca-segura.sql y luego S24-roles-biblioteca.sql
+
+@api = http://localhost:3000
+
+### Login del bibliotecario
+# @name bibliotecario
+POST {{api}}/login
+Content-Type: application/json
+
+{"usuario": "marta", "contrasena": "biblioteca2026"}
+
+### Login de una lectora
+# @name lector
+POST {{api}}/login
+Content-Type: application/json
+
+{"usuario": "valentina", "contrasena": "biblioteca2026"}
+
+### Login del administrador
+# @name administrador
+POST {{api}}/login
+Content-Type: application/json
+
+{"usuario": "jorge", "contrasena": "biblioteca2026"}
+
+### Login de la auditora
+# @name auditor
+POST {{api}}/login
+Content-Type: application/json
+
+{"usuario": "lucia", "contrasena": "biblioteca2026"}
+
+### Login con contraseña equivocada → 401
+POST {{api}}/login
+Content-Type: application/json
+
+{"usuario": "marta", "contrasena": "otra"}
+
+### Catálogo sin sesión → 401
+GET {{api}}/libros
+
+### Catálogo como lectora, buscando "borges" → 200, 2 libros
+GET {{api}}/libros?q=borges
+Authorization: Bearer {{lector.response.body.token}}
+
+### Catálogo como auditora → 403
+GET {{api}}/libros
+Authorization: Bearer {{auditor.response.body.token}}
+
+### Un libro que no existe → 404
+GET {{api}}/libros/9780000000099
+Authorization: Bearer {{lector.response.body.token}}
+
+### La lectora intenta crear un libro → 403
+POST {{api}}/libros
+Authorization: Bearer {{lector.response.body.token}}
+Content-Type: application/json
+
+{"isbn": "9780000000010", "titulo": "La vorágine", "autor": "José Eustasio Rivera", "categoria": "Novela"}
+
+### El bibliotecario crea un libro → 201 (la segunda vez: 409)
+POST {{api}}/libros
+Authorization: Bearer {{bibliotecario.response.body.token}}
+Content-Type: application/json
+
+{"isbn": "9780000000010", "titulo": "La vorágine", "autor": "José Eustasio Rivera", "categoria": "Novela"}
+
+### ISBN inválido → 400 (CHECK de la tabla)
+POST {{api}}/libros
+Authorization: Bearer {{bibliotecario.response.body.token}}
+Content-Type: application/json
+
+{"isbn": "97800", "titulo": "X", "autor": "Y", "categoria": "Z"}
+
+### Modificar el libro → 200
+PUT {{api}}/libros/9780000000010
+Authorization: Bearer {{bibliotecario.response.body.token}}
+Content-Type: application/json
+
+{"titulo": "La vorágine (edición crítica)", "autor": "José Eustasio Rivera", "categoria": "Novela"}
+
+### Dar de baja el libro → 204 (la segunda vez: 404)
+DELETE {{api}}/libros/9780000000010
+Authorization: Bearer {{bibliotecario.response.body.token}}
+
+### Préstamo a Camila, que está en mora → 422
+POST {{api}}/prestamos
+Authorization: Bearer {{bibliotecario.response.body.token}}
+Content-Type: application/json
+
+{"documento": "1000000005", "id_ejemplar": 10}
+
+### Préstamo a Juan David, que ya tiene 3 → 422
+POST {{api}}/prestamos
+Authorization: Bearer {{bibliotecario.response.body.token}}
+Content-Type: application/json
+
+{"documento": "1000000004", "id_ejemplar": 10}
+
+### Préstamo de un ejemplar ya prestado → 422
+POST {{api}}/prestamos
+Authorization: Bearer {{bibliotecario.response.body.token}}
+Content-Type: application/json
+
+{"documento": "1000000003", "id_ejemplar": 2}
+
+### Préstamo a Valentina → 201
+POST {{api}}/prestamos
+Authorization: Bearer {{bibliotecario.response.body.token}}
+Content-Type: application/json
+
+{"documento": "1000000003", "id_ejemplar": 10}
+
+### Préstamos abiertos → 200
+GET {{api}}/prestamos?abiertos=true
+Authorization: Bearer {{bibliotecario.response.body.token}}
